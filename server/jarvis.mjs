@@ -19,7 +19,7 @@ const HELP = `Hi, I'm Jarvis. Ask me:
 • due - renewals coming up
 • salary - days to next salary
 • budget - how your budgets stand
-• company - company payments waiting to be paid back
+• owed - money waiting to be paid back to you
 • goals - your savings goals
 • owe - what you still owe friends
 • rate - today's AED to INR
@@ -81,9 +81,9 @@ export async function answer(S, text, now = new Date(), getRate = null) {
     return rows.length ? ['🎯 Budgets this cycle', ...rows].join('\n') : 'No budgets set yet. Add them on the Expenses tab.';
   }
 
-  if (has('company', 'reimburs')) {
+  if (has('company', 'reimburs', 'paid back', 'owed', 'owes me')) {
     const w = (S.companyPaid || []).filter(r => !r.reimbursedDate);
-    return w.length ? ['🏢 Waiting to be paid back', ...w.map(r => `• ${dmy(r.date)}: ${aed(r.amount)} ${r.note}`), `Total: ${aed(w.reduce((a, r) => a + Number(r.amount), 0))}`].join('\n') : 'No company payments waiting to be paid back.';
+    return w.length ? ['🏢 Waiting to be paid back', ...w.map(r => `• ${dmy(r.date)}: ${aed(r.amount)} ${r.note} (${r.from || 'Company'})`), `Total: ${aed(w.reduce((a, r) => a + Number(r.amount), 0))}`].join('\n') : 'Nothing is waiting to be paid back to you.';
   }
 
   if (has('goal', 'saving')) {

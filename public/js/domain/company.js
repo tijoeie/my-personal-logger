@@ -1,6 +1,7 @@
-// Company expenses paid from your own pocket and paid back later: they leave your personal spending (and the
+// Money paid from your own pocket that someone pays back later (the company, or a person): they leave your personal spending (and the
 // reimbursement leaves your income) while the bank balance stays exactly as the bank has it.
-//   S.companyPaid: [{ id, date, amount, note, cat, payMethod, orig, comp, reimbursedDate, reimbursedAmount, incomeComp }]
+//   S.companyPaid: [{ id, date, amount, note, from, cat, payMethod, orig, comp, reimbursedDate, reimbursedAmount, incomeComp }]
+//   (the list keeps its first name; `from` says who pays it back, empty = the company)
 import { accountOf, bankOf, countedAfterAnchor, PRIMARY } from './accounts.js';
 
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -16,13 +17,13 @@ function keepBalance(S, accountId, entry, delta) {
 }
 
 // Expense -> company list. Returns the new record, or null if the expense is not found.
-export function moveToCompany(S, expenseId) {
+export function moveToCompany(S, expenseId, from = '') {
   const e = (S.expenses || []).find(x => x.id === expenseId);
   if (!e) return null;
   const bank = bankOf(S.accounts, e.payMethod);                       // null for credit cards and cash: no anchor to correct
   const comp = bank ? keepBalance(S, bank, e, -Number(e.amount)) : 0;  // the removed expense was lowering the balance; lower the anchor instead
   S.expenses = S.expenses.filter(x => x.id !== expenseId);
-  const rec = { id: uid(), date: e.date, amount: Number(e.amount), note: e.note || e.cat || 'Company expense', cat: e.cat, payMethod: e.payMethod, orig: e, bank, comp, reimbursedDate: '', reimbursedAmount: 0 };
+  const rec = { id: uid(), date: e.date, amount: Number(e.amount), note: e.note || e.cat || 'Expense', from: String(from || '').trim(), cat: e.cat, payMethod: e.payMethod, orig: e, bank, comp, reimbursedDate: '', reimbursedAmount: 0 };
   (S.companyPaid = S.companyPaid || []).push(rec);
   return rec;
 }
@@ -58,4 +59,5 @@ export function undoCompany(S, id) {
   return rec.orig;
 }
 
+export const paidBy = r => r.from || 'Company';
 export const waiting = S => (S.companyPaid || []).filter(r => !r.reimbursedDate);

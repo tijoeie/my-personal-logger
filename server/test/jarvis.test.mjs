@@ -28,3 +28,8 @@ test('jarvis answers the everyday questions', async () => {
   assert.match(await ask('/start'), /I'm Jarvis/);
   assert.match(await ask('blah blah'), /did not get that/);
 });
+
+test('jarvis lists money waiting to be paid back, by who owes it', async () => {
+  const T = { ...S, companyPaid: [{ date: '2026-10-20', amount: 632.25, note: "Jasmine's exam fee", from: 'Jasmine' }] };
+  assert.match(await answer(T, 'who owes me', now), /AED 632\.25 Jasmine's exam fee \(Jasmine\)/);
+});

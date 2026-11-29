@@ -38,3 +38,11 @@ test('an entry older than the anchor needs no balance correction, and undo resto
   undoCompany(S2, S2.companyPaid[0].id);
   assert.deepEqual([S2.expenses.length, S2.incomes.length, bankBalance(S2, 'mashreq', parse)], [2, 1, b2]);
 });
+
+import { paidBy } from '../../public/js/domain/company.js';
+test('money paid for a person is tracked under their name', () => {
+  const S = make();
+  const r = moveToCompany(S, 'p1', ' Jasmine ');
+  assert.equal(paidBy(r), 'Jasmine');
+  assert.equal(paidBy(moveToCompany(S, 'old')), 'Company');
+});
