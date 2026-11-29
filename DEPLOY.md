@@ -23,8 +23,9 @@ Runs on `calla` (calla-kallos-server, x86_64) in `/srv/projects/personal-logger`
 - n8n: `https://calla-kallos-server.tailcadf24.ts.net:9200`
 
 Containers `personal-logger`, `personal-logger-n8n`, `personal-logger-proxy`; volumes `personal-logger_n8n_data` and
-`personal-logger_caddy-data` (external). calla's crontab renews the cert weekly (`renew-cert.sh`) and starts the stack
-90 s after a reboot (Docker does not wait for Tailscale, whose address the proxy binds to).
+`personal-logger_caddy-data` (external). calla's crontab renews the cert weekly (`renew-cert.sh`) and runs
+`ensure-up.sh` at boot and every 5 minutes (Docker does not wait for Tailscale, whose address the proxy binds to).
+To stop the app on purpose, comment out the `ensure-up.sh` lines first.
 
 ```bash
 # from this repo on the Mac: app code only, never overwrites .env, data/ or the compose file
@@ -39,6 +40,8 @@ lacks it. View the passphrase with `grep APP_PASSPHRASE` on the server's `.env`;
   in that folder's README.
 - **Data only, daily 03:30:** the monitor VM pulls state, daily backups and receipts into
   `~/Claude projects/personal-logger-backups/daily` (365 kept).
+Both pullers also run with `--if-missing` hourly and after a reboot, so a copy missed while a server was off is made
+as soon as it is back.
 Both use keys that calla restricts to one command and to the puller's tailnet address.
 
 ### History

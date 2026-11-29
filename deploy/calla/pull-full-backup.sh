@@ -5,6 +5,17 @@ set -euo pipefail
 umask 077
 D="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$D/daily"
+exec 9>"$D/.lock"
+flock -n 9 || exit 0
+# --if-missing (hourly and after a reboot): run only if the copy due by now is not there, e.g. a server was off at 03:10
+if [ "${1:-}" = "--if-missing" ]; then
+  if [[ $(date +%H%M) < 0310 ]]; then want=$(date -d yesterday +%Y%m%d); else want=$(date +%Y%m%d); fi
+  for f in "$D"/daily/personal-logger-full-*.tar.gz; do
+    [ -e "$f" ] || continue
+    stamp=${f##*personal-logger-full-}
+    [[ "${stamp%%-*}" < "$want" ]] || exit 0
+  done
+fi
 OUT="$D/daily/personal-logger-full-$(date +%Y%m%d-%H%M).tar.gz"
 T=$(mktemp -d)
 trap 'rm -rf "$T" "$OUT.part"' EXIT
