@@ -92,8 +92,9 @@ function completedSection(borrowed, given) {
 
 export function vLoans() {
   const loans = S.loans || [];
-  const borrowed = S.borrowedFromFriends || [];
-  const given = S.loansGiven || [];
+  // `archived` finished entries stay in the data (payments, income history, exports) but are not shown here again
+  const borrowed = (S.borrowedFromFriends || []).filter(b => !b.archived);
+  const given = (S.loansGiven || []).filter(g => !g.archived);
   const totalOutstanding = sum(loans, l => l.outstanding);
   const owed = sum(borrowed, b => Math.max(0, Number(b.total) - paidTo(S.borrowedPayments, 'bId', b.id)));
 

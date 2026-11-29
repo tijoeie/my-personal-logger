@@ -206,7 +206,7 @@ export function genFullReport() {
   }).join('') || empty('No service types');
   const loanRows = (S.loans || []).filter(l => l.outstanding > 0)
     .map(l => row(esc(l.name), `${mon(l.outstanding)} outstanding · EMI ${money(l.emi)}/mo`)).join('') || empty('No active loans');
-  const givenRows = (S.loansGiven || []).map(g => {
+  const givenRows = (S.loansGiven || []).filter(g => !g.archived).map(g => {
     const paid = sum((S.loansGivenPayments || []).filter(x => x.gId === g.id));
     return row(esc(g.name), `${mon(Math.max(0, g.total - paid))} remaining of ${money(g.total)}`);
   }).join('') || empty('Nothing owed');
