@@ -33,6 +33,10 @@ Run `npm test` first. A new `server/` module must be listed in `.dockerignore` (
 container lacks it. View the passphrase with `grep APP_PASSPHRASE` on the server's `.env`; never paste it in chat.
 `deploy/arm/` is kept only as history.
 
+Backups: the monitor VM pulls a tar of `data/state.json`, `data/backups` and `data/receipts` from colter every day at
+03:30 into `~/Claude projects/personal-logger-backups/daily`, using a key that colter restricts to that one command and
+to the monitor's tailnet address.
+
 ## Data migration (keeps all history)
 1. Old app (tijoeie.github.io/my-personal-logger): Settings > **Export backup (JSON)**. This file is the full Firestore copy.
 2. New app: sign in with the passphrase > Settings > **Import backup** > confirm. All tabs, bank-feed entries, balances and history come across unchanged, because the format is identical.
