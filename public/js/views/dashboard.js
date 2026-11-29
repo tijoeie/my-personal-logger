@@ -16,8 +16,9 @@ import { render } from '../ui/shell.js';
 import { newActivity } from '../domain/activity.js';
 import { salaryPlan } from '../domain/plan.js';
 import { goalStats } from '../domain/goals.js';
+import { upcomingCosts } from '../domain/costs.js';
 import { save } from '../core/state.js';
-import { fmtTime, fmtDateObj } from '../core/util.js';
+import { fmtTime, fmtDateObj, fmtDate } from '../core/util.js';
 
 const CAT_ICON = { 'Fuel': '⛽', 'Dining out': '🍽️', 'Shopping': '🛒', 'Health': '💊', 'Car': '🚗',
   'Subscriptions': '📺', 'Salik / Parking': '🅿️', 'Telecom / Internet': '📱', 'Travel': '✈️', 'DEWA / Utilities': '💡' };
@@ -65,6 +66,17 @@ function planCard(p) {
     <div class="row"><div class="grow"><b>${pl.safe > 0 ? 'Safe to send home' : 'Nothing spare at your usual pace'}</b></div><span class="amt ${pl.safe > 0 ? 'pos' : 'neg'}"><b>${pl.safe > 0 ? money(pl.safe) : money(Math.abs(pl.left)) + ' short'}</b></span></div>
     ${pl.oneOff >= 1 ? `<div class="hint">Large one-off costs (car repairs, renewals, payments of AED 1,000 or more) are not included. They came to about ${money(pl.oneOff)} a cycle lately, so keep some back.</div>` : ''}
     ${pl.inr ? `<div class="hint">about ₹${pl.inr.toLocaleString('en-IN')} at your last rate of ${pl.rate}</div>` : ''}
+  </div>`;
+}
+
+// Money to keep aside for the renewals ahead (registration, insurance, ...), from each one's expected cost
+function costsCard() {
+  const { items, total } = upcomingCosts(S.renewals, today());
+  if (!items.length) return '';
+  return `<div class="panel" onclick="switchTab('renewals')" style="cursor:pointer">
+    <h2>Renewal costs ahead <small>— approximate</small></h2>
+    ${items.map(r => `<div class="row"><div class="grow"><div class="title">${esc(r.title)}</div><div class="sub">${fmtDate(r.expiry)} · ${r.days < 0 ? `<span class="neg">${-r.days} days overdue</span>` : `in ${r.days} days`}</div></div><span class="amt">≈ ${money(r.cost)}</span></div>`).join('')}
+    <div class="row"><div class="grow"><b>Total to keep aside</b></div><span class="amt"><b>≈ ${money(total)}</b></span></div>
   </div>`;
 }
 
@@ -242,6 +254,7 @@ export function vDashboard() {
     ${planCard(p)}
     ${insightCard(p)}
     ${donutCard(p)}
+    ${costsCard()}
     ${goalsCard()}
 
     ${salikLow || attention.length ? `

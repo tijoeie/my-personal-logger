@@ -125,7 +125,7 @@ export function vRenewals() {
       return `<div class="row">
         <div class="grow">
           <div class="title">${esc(r.title)} <span class="chip">${esc(r.person)}</span> <span class="chip">${esc(r.cat)}</span></div>
-          <div class="sub">expires ${fmtDate(r.expiry)} · remind ${r.remindDays}d before</div>${r.note ? `<div class="sub">📝 ${esc(r.note)}</div>` : ''}${hist}
+          <div class="sub">expires ${fmtDate(r.expiry)} · remind ${r.remindDays}d before${Number(r.estCost) > 0 ? ` · about ${money(r.estCost)}` : ''}</div>${r.note ? `<div class="sub">📝 ${esc(r.note)}</div>` : ''}${hist}
         </div>
         <span class="badge ${st.cls}">${st.label}</span>
         <button class="btn small ${notifyOn ? 'notify-on' : 'notify-off'}" title="${notifyOn ? 'Reminders ON — click to turn off' : 'Reminders OFF — click to turn on'}" onclick="toggleRenewalNotify('${r.id}')"><i class="ti ti-bell${notifyOn ? '' : '-off'}" aria-hidden="true"></i></button>
@@ -143,6 +143,7 @@ const renewalFields = (r = {}) => [
   { name: 'cat', label: 'Category', value: r.cat || 'Other' },
   { name: 'expiry', label: 'Expiry date', type: 'date', value: r.expiry, required: true },
   { name: 'remindDays', label: 'Remind me (days before)', type: 'number', value: r.remindDays ?? 60 },
+  { name: 'estCost', label: 'Expected cost (AED, optional)', type: 'number', step: '0.01', value: r.estCost || '' },
   { name: 'note', label: 'Note (optional)', value: r.note || '', placeholder: 'e.g. insurance quote, documents needed' },
 ];
 const subFields = (s = {}) => [
@@ -165,7 +166,7 @@ const subFromForm = d => ({
 
 function addRenewal(preset = {}) {
   openForm('Add renewal', renewalFields({ title: preset.title, person: preset.person, cat: preset.cat }),
-    d => S.renewals.push({ id: uid(), ...d, remindDays: Number(d.remindDays) || 60, history: [] }));
+    d => S.renewals.push({ id: uid(), ...d, remindDays: Number(d.remindDays) || 60, estCost: Number(d.estCost) || 0, history: [] }));
 }
 function addSubscription(preset = {}) {
   openForm('Add subscription', subFields({ name: preset.name, icon: preset.icon, cycle: preset.cycle, payMethod: preset.payMethod, amount: preset.amount, billingDay: preset.billingDay, matchText: preset.matchText }), d => {
@@ -178,7 +179,7 @@ expose({
   addRenewalPreset: i => addRenewal(UAE_QUICKADD[i]),
   editRenewal(id) {
     const r = S.renewals.find(x => x.id === id);
-    openForm('Edit renewal', renewalFields(r), d => Object.assign(r, d, { remindDays: Number(d.remindDays) || 60 }));
+    openForm('Edit renewal', renewalFields(r), d => Object.assign(r, d, { remindDays: Number(d.remindDays) || 60, estCost: Number(d.estCost) || 0 }));
   },
   renewItem(id) {
     const r = S.renewals.find(x => x.id === id);
