@@ -9,7 +9,7 @@ A private life assistant for expats in the UAE: renewals, car, expenses, bank fe
 | `server/` | HTTP server: static app, `/api/state` sync, `/api/ingest` bank feed, sessions, daily backups |
 | `public/` | The PWA (native ES modules, no build step): `js/core`, `js/domain`, `js/ui`, `js/views`, `js/reports` |
 | `n8n/` | Bank-alert workflow (IMAP → parse → `/api/ingest`) and the tested email parser |
-| `deploy/colter/` | Compose stack on the colter server (logger + n8n + Caddy HTTPS on the tailnet); `deploy/arm/` is history |
+| `deploy/calla/` | Compose stack on the Calla server (logger + n8n + Caddy HTTPS on the tailnet) and backup scripts; `deploy/colter/`, `deploy/arm/` are history |
 | `Dockerfile`, `docker-compose.yml` | Build and run the logger container |
 | `DEPLOY.md` | Deploy, migrate data, wire n8n |
 

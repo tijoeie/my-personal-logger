@@ -16,27 +16,34 @@ Dockerfile, docker-compose.yml, .env.example
 ```
 Run tests: `npm test`. Run locally: `APP_PASSPHRASE=x INGEST_SECRET=y DATA_DIR=./data PORT=3010 node server/server.js`.
 
-## Deploy on the colter server (current, since 2026-11-29)
-The ARM server is gone; the stack now runs on `colter-server` (x86_64) in `/srv/projects/personal-logger-recovered`
-(compose file, Caddyfile and cert script: `deploy/colter/`). Tailnet-only:
-- Logger: `https://colter-server.tailcadf24.ts.net:9100`
-- n8n: `https://colter-server.tailcadf24.ts.net:9200`
+## Deploy on the Calla server (current, since 2026-11-29)
+Runs on `calla` (calla-kallos-server, x86_64) in `/srv/projects/personal-logger`, compose project `personal-logger`
+(files: `deploy/calla/`). Tailnet-only:
+- Logger: `https://calla-kallos-server.tailcadf24.ts.net:9100`
+- n8n: `https://calla-kallos-server.tailcadf24.ts.net:9200`
 
-Compose project `personal-logger` with containers `personal-logger`, `personal-logger-n8n`, `personal-logger-proxy`
-(renamed from `armpl` on 2026-11-29; the volumes keep the names `armpl_n8n_data` and `armpl_caddy-data`). The TLS cert comes from
-`tailscale cert` into `ssl/`, checked weekly by `renew-cert.sh` (crontab, Mondays 04:30).
+Containers `personal-logger`, `personal-logger-n8n`, `personal-logger-proxy`; volumes `personal-logger_n8n_data` and
+`personal-logger_caddy-data` (external). calla's crontab renews the cert weekly (`renew-cert.sh`) and starts the stack
+90 s after a reboot (Docker does not wait for Tailscale, whose address the proxy binds to).
 
 ```bash
 # from this repo on the Mac: app code only, never overwrites .env, data/ or the compose file
-COPYFILE_DISABLE=1 tar czf - --no-xattrs public server .dockerignore | ssh colter-server 'tar xzf - -C /srv/projects/personal-logger-recovered && cd /srv/projects/personal-logger-recovered && docker compose up -d --build logger'
+COPYFILE_DISABLE=1 tar czf - --no-xattrs public server .dockerignore | ssh calla 'tar xzf - -C /srv/projects/personal-logger && cd /srv/projects/personal-logger && docker compose up -d --build logger'
 ```
-Run `npm test` first. A new `server/` module must be listed in `.dockerignore` (a test checks this), or the
-container lacks it. View the passphrase with `grep APP_PASSPHRASE` on the server's `.env`; never paste it in chat.
-`deploy/arm/` is kept only as history.
+Run `npm test` first. A new `server/` module must be listed in `.dockerignore` (a test checks this), or the container
+lacks it. View the passphrase with `grep APP_PASSPHRASE` on the server's `.env`; never paste it in chat.
 
-Backups: the monitor VM pulls a tar of `data/state.json`, `data/backups` and `data/receipts` from colter every day at
-03:30 into `~/Claude projects/personal-logger-backups/daily`, using a key that colter restricts to that one command and
-to the monitor's tailnet address.
+### Backups
+- **Entire app, daily 03:45:** colter pulls it into `/srv/projects/Personal logger backup/daily` (project folder with
+  secrets, data, receipts, n8n database snapshot and key). 5 days are kept; older copies are deleted. Restore steps are
+  in that folder's README.
+- **Data only, daily 03:30:** the monitor VM pulls state, daily backups and receipts into
+  `~/Claude projects/personal-logger-backups/daily` (365 kept).
+Both use keys that calla restricts to one command and to the puller's tailnet address.
+
+### History
+Oracle ARM server (until 11/2026, `deploy/arm/`) -> colter server (`deploy/colter/`, stack stopped but kept on
+2026-11-29 as a fallback; never start it while Calla runs, or bank emails are read twice) -> Calla.
 
 ## Data migration (keeps all history)
 1. Old app (tijoeie.github.io/my-personal-logger): Settings > **Export backup (JSON)**. This file is the full Firestore copy.
@@ -51,7 +58,7 @@ The trigger copies the one that already works on the old n8n: mailbox `INBOX`, a
 
 Live since 2026-10-16: published on the ARM n8n with the IMAP credential and Telegram credential attached. The 11-15 Oct alerts were replayed once (10 transactions). Parser notes: the IMAP trigger returns `textPlain` (card alerts) or only `textHtml` (account alerts), and account debits say "for" not "as"; `n8n/parse-transaction.js` handles all of these and dates account alerts from the email's own sent time.
 
-To finish in the n8n UI (https://colter-server.tailcadf24.ts.net:9200):
+To finish in the n8n UI (https://calla-kallos-server.tailcadf24.ts.net:9200):
 1. Open the workflow, double-click **Email Trigger (IMAP)** > Credential > create *IMAP*: host `imap.gmail.com`, port `993`, SSL on, user = your Gmail address, password = a Gmail **app password** (Google Account > Security > 2-Step Verification > App passwords). The old n8n already has one saved as "IMAP account"; reuse that same app password.
 2. Optional **Telegram**: add your bot credential, set the Chat ID, enable the node.
 3. Click **Publish**. Saving or executing a step alone does not activate it.
