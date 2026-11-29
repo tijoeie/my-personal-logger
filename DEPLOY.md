@@ -34,7 +34,7 @@ Run `npm test` first. A new `server/` module must be listed in `.dockerignore` (
 lacks it. View the passphrase with `grep APP_PASSPHRASE` on the server's `.env`; never paste it in chat.
 
 ### Backups
-- **Entire app, daily 03:45:** colter pulls it into `/srv/projects/Personal logger backup/daily` (project folder with
+- **Entire app, daily 03:10:** colter pulls it into `/srv/projects/Personal logger backup/daily` (project folder with
   secrets, data, receipts, n8n database snapshot and key). 5 days are kept; older copies are deleted. Restore steps are
   in that folder's README.
 - **Data only, daily 03:30:** the monitor VM pulls state, daily backups and receipts into
