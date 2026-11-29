@@ -10,5 +10,6 @@
 !server/alerts.mjs
 !server/rate.mjs
 !server/jarvis.mjs
+!server/dates.mjs
 !server/tools/**
 !public/**

@@ -16,23 +16,22 @@ Dockerfile, docker-compose.yml, .env.example
 ```
 Run tests: `npm test`. Run locally: `APP_PASSPHRASE=x INGEST_SECRET=y DATA_DIR=./data PORT=3010 node server/server.js`.
 
-## Deploy on the ARM server (oracle-arm-instance)
-Moved off the monitor VM on 2026-10-15 (the 1 GB E2.1.Micro could not run n8n).
-Folder `~/Claude projects/personal-logger` holds the logger, n8n and a Caddy proxy (`deploy/arm/docker-compose.yml`), all tailnet-only:
-- Logger: `https://arm-server.tailcadf24.ts.net:9100`
-- n8n: `https://arm-server.tailcadf24.ts.net:9200`
+## Deploy on the colter server (current, since 2026-11-29)
+The ARM server is gone; the stack now runs on `colter-server` (x86_64) in `/srv/projects/personal-logger-recovered`
+(compose file, Caddyfile and cert script: `deploy/colter/`). Tailnet-only:
+- Logger: `https://colter-server.tailcadf24.ts.net:9100`
+- n8n: `https://colter-server.tailcadf24.ts.net:9200`
 
-The TLS cert comes from `tailscale cert`, renewed monthly by `renew-cert.sh` (crontab: 03:40 on the 1st).
+Containers are `armpl-logger`, `armpl-n8n`, `armpl-proxy` (the names kept from the move). The TLS cert comes from
+`tailscale cert` into `ssl/`, checked weekly by `renew-cert.sh` (crontab, Mondays 04:30).
 
 ```bash
-# from this repo on the Mac
-COPYFILE_DISABLE=1 tar czf - --no-xattrs server/server.js server/store.js server/ingest.js public Dockerfile .dockerignore .env.example \
-  -C deploy/arm docker-compose.yml Caddyfile renew-cert.sh | ssh oracle-arm-instance 'tar xzf - -C "$HOME/Claude projects/personal-logger"'
-ssh oracle-arm-instance 'cd "$HOME/Claude projects/personal-logger" && docker compose up -d --build'
+# from this repo on the Mac: app code only, never overwrites .env, data/ or the compose file
+COPYFILE_DISABLE=1 tar czf - --no-xattrs public server .dockerignore | ssh colter-server 'tar xzf - -C /srv/projects/personal-logger-recovered && cd /srv/projects/personal-logger-recovered && docker compose up -d --build logger'
 ```
-First-time setup (already done): `.env` from `.env.example` with generated secrets (chmod 600), `mkdir data && sudo chown 1000:1000 data`, `./renew-cert.sh`.
-View the passphrase: `ssh oracle-arm-instance 'grep APP_PASSPHRASE "$HOME/Claude projects/personal-logger/.env"'`. Never paste it in chat.
-Bump `public/version.json` on each update so open apps reload.
+Run `npm test` first. A new `server/` module must be listed in `.dockerignore` (a test checks this), or the
+container lacks it. View the passphrase with `grep APP_PASSPHRASE` on the server's `.env`; never paste it in chat.
+`deploy/arm/` is kept only as history.
 
 ## Data migration (keeps all history)
 1. Old app (tijoeie.github.io/my-personal-logger): Settings > **Export backup (JSON)**. This file is the full Firestore copy.
@@ -47,7 +46,7 @@ The trigger copies the one that already works on the old n8n: mailbox `INBOX`, a
 
 Live since 2026-10-16: published on the ARM n8n with the IMAP credential and Telegram credential attached. The 11-15 Oct alerts were replayed once (10 transactions). Parser notes: the IMAP trigger returns `textPlain` (card alerts) or only `textHtml` (account alerts), and account debits say "for" not "as"; `n8n/parse-transaction.js` handles all of these and dates account alerts from the email's own sent time.
 
-To finish in the n8n UI (https://arm-server.tailcadf24.ts.net:9200):
+To finish in the n8n UI (https://colter-server.tailcadf24.ts.net:9200):
 1. Open the workflow, double-click **Email Trigger (IMAP)** > Credential > create *IMAP*: host `imap.gmail.com`, port `993`, SSL on, user = your Gmail address, password = a Gmail **app password** (Google Account > Security > 2-Step Verification > App passwords). The old n8n already has one saved as "IMAP account"; reuse that same app password.
 2. Optional **Telegram**: add your bot credential, set the Chat ID, enable the node.
 3. Click **Publish**. Saving or executing a step alone does not activate it.
