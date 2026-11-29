@@ -99,7 +99,7 @@ export function computeAlerts(S, now = new Date(), extra = {}) {
       : `${step === 7 ? '🟠' : '🟡'} ${label} expires in ${days} days (${dmy(r.expiry)}).`;
     // reaching a closer step makes the farther ones moot
     for (const s of [30, 7, 1, 0]) if (s > step && !sent[`renew:${r.id || r.title}:${r.expiry}:${s}`]) sent[`renew:${r.id || r.title}:${r.expiry}:${s}`] = 'skipped';
-    add(key, text);
+    add(key, r.note ? `${text}\n📝 ${r.note}` : text);
   }
   return out;
 }

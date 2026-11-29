@@ -99,3 +99,8 @@ test('dates in Telegram alerts are DD/MM/YYYY', () => {
   assert.match(text, /\(20\/11\/2026\)/);
   assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}/);
 });
+
+test('a renewal note travels with its reminder', () => {
+  const S = base(); S.budgets = {}; S.expenses = []; S.renewals[0].note = 'Shory quote: AED 650';
+  assert.match(computeAlerts(S, at(27)).map(a => a.text).join('\n'), /expires in 24 days[^]*📝 Shory quote: AED 650/);
+});

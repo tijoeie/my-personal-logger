@@ -125,7 +125,7 @@ export function vRenewals() {
       return `<div class="row">
         <div class="grow">
           <div class="title">${esc(r.title)} <span class="chip">${esc(r.person)}</span> <span class="chip">${esc(r.cat)}</span></div>
-          <div class="sub">expires ${fmtDate(r.expiry)} · remind ${r.remindDays}d before</div>${hist}
+          <div class="sub">expires ${fmtDate(r.expiry)} · remind ${r.remindDays}d before</div>${r.note ? `<div class="sub">📝 ${esc(r.note)}</div>` : ''}${hist}
         </div>
         <span class="badge ${st.cls}">${st.label}</span>
         <button class="btn small ${notifyOn ? 'notify-on' : 'notify-off'}" title="${notifyOn ? 'Reminders ON — click to turn off' : 'Reminders OFF — click to turn on'}" onclick="toggleRenewalNotify('${r.id}')"><i class="ti ti-bell${notifyOn ? '' : '-off'}" aria-hidden="true"></i></button>
@@ -143,6 +143,7 @@ const renewalFields = (r = {}) => [
   { name: 'cat', label: 'Category', value: r.cat || 'Other' },
   { name: 'expiry', label: 'Expiry date', type: 'date', value: r.expiry, required: true },
   { name: 'remindDays', label: 'Remind me (days before)', type: 'number', value: r.remindDays ?? 60 },
+  { name: 'note', label: 'Note (optional)', value: r.note || '', placeholder: 'e.g. insurance quote, documents needed' },
 ];
 const subFields = (s = {}) => [
   { name: 'name',       label: 'Service name',     value: s.name || '', required: true, placeholder: 'e.g. Netflix' },
