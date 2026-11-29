@@ -230,6 +230,7 @@ export function vDashboard() {
 
   return `
   <div class="dash-pinned">
+    ${costsCard()}
     ${activityCard()}
     <div class="section-lbl">Quick add</div>
     ${quickAddRow()}
@@ -254,7 +255,6 @@ export function vDashboard() {
     ${planCard(p)}
     ${insightCard(p)}
     ${donutCard(p)}
-    ${costsCard()}
     ${goalsCard()}
 
     ${salikLow || attention.length ? `
