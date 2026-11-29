@@ -20,5 +20,9 @@ test('salary plan: committed + everyday averaged over finished cycles, rest is s
   assert.equal(p.left, 6600 - 2300 - 500 - 330);       // 3470
   assert.equal(p.safe, 3450);
   assert.equal(p.inr, Math.round(3450 * 23.1));
+  // a large one-off leaves the everyday average alone and is reported separately
+  S.expenses.push({ date: '2026-09-28', cat: 'Car', amount: 1880, payMethod: 'bank' });
+  const q = salaryPlan(S, new Date(2026, 9, 26));
+  assert.equal(q.everyday, 500); assert.equal(q.oneOff, 940); assert.equal(q.safe, 3450);
   assert.equal(salaryPlan({ settings: {}, incomes: [], expenses: [] }, new Date()), null);
 });

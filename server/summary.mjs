@@ -22,7 +22,7 @@ export function buildSummary(S, now = new Date()) {
 
   lines.push(`Spent ${aed(ins.spent)}` + (ins.changePct == null ? '' : ` (${ins.changePct > 0 ? '▲' : '▼'} ${Math.abs(Math.round(ins.changePct))}% vs same point last period)`));
   lines.push(`Income ${aed(income)} · ${income - ins.spent >= 0 ? aed(income - ins.spent) + ' left' : aed(ins.spent - income) + ' over'}`);
-  lines.push(`Pace: ${aed(ins.dailyAvg)}/day → about ${aed(ins.projected)} this period`);
+  lines.push(`Pace: everyday ${aed(ins.dailyAvg)}/day → about ${aed(ins.projected)} this period (fixed and one-off payments counted once)`);
 
   const byCat = {};
   for (const e of (S.expenses || []).filter(e => e.payMethod !== 'cc_payment' && inPeriod(e) && !/^Reconciliation/i.test(e.note || ''))) byCat[e.cat || 'Other'] = (byCat[e.cat || 'Other'] || 0) + Number(e.amount || 0);

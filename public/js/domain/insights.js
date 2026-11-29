@@ -8,6 +8,12 @@ const within = (e, from, to) => { const d = dayOf(e.date); return d >= from && d
 // leave them out of 'top category' and 'biggest'.
 const isAdjustment = e => /^Reconciliation/i.test(e.note || '');
 const total = list => list.reduce((s, e) => s + Number(e.amount || 0), 0);
+// Fixed money (rent, family, repayments, EMIs, parking) and one-off costs (a single payment of AED 1,000 or more,
+// or a document renewal) are not an everyday habit: they are never multiplied across the days of a cycle.
+export const COMMITTED = /^(Rent|Family \/ Remittance|Repayment|Loan EMI|Salik \/ Parking)$/;
+export const ONE_OFF_FROM = 1000;
+export const isCommitted = e => COMMITTED.test(e.cat || '');
+export const isOneOff = e => !isCommitted(e) && (Number(e.amount) >= ONE_OFF_FROM || /^Renewal:/i.test(e.note || ''));
 
 // period/prev: {start, end} Dates (salary periods); today: Date at midnight
 export function periodInsight(expenses, period, prev, today) {
@@ -26,12 +32,16 @@ export function periodInsight(expenses, period, prev, today) {
   const adjusted = total(spentList.filter(isAdjustment));
   const biggest = spentList.filter(e => !isAdjustment(e)).sort((a, b) => b.amount - a.amount)[0] || null;
 
+  // payments counted once; only the rest is projected forward at its daily rate
+  const fixed = total(spentList.filter(e => isCommitted(e) || isOneOff(e) || isAdjustment(e)));
+  const everyday = spent - fixed;
+
   return {
-    spent, elapsed, length,
+    spent, elapsed, length, fixed,
     prevSoFar, prevFull,
     changePct: prevSoFar > 0 ? (spent - prevSoFar) / prevSoFar * 100 : null,
-    dailyAvg: spent / elapsed,
-    projected: spent / elapsed * length,
+    dailyAvg: everyday / elapsed,
+    projected: fixed + everyday / elapsed * length,
     topCat, topAmt, topShare: spent - adjusted > 0 ? topAmt / (spent - adjusted) * 100 : 0, adjusted,
     biggest,
   };

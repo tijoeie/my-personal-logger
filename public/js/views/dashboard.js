@@ -44,7 +44,8 @@ function insightCard(p) {
     <div class="ins-line"><b>${moneyH(i.spent)}</b> spent so far${change ? ' · ' + change : ''}</div>
     ${i.topCat ? `<div class="ins-line">Top category: <b>${esc(i.topCat)}</b> ${money(i.topAmt)} · ${Math.round(i.topShare)}% of ${i.adjusted ? 'logged ' : ''}spending</div>` : ''}
     ${i.adjusted ? `<div class="ins-line hint">Includes ${money(i.adjusted)} of reconcile adjustments (unlogged spending)</div>` : ''}
-    <div class="ins-line">${money(i.dailyAvg)}/day · on pace for <b>${money(i.projected)}</b> this period${i.prevFull ? ` (last period ${money(i.prevFull)})` : ''}</div>
+    <div class="ins-line">Everyday spending ${money(i.dailyAvg)}/day · on pace for <b>${money(i.projected)}</b> this period${i.prevFull ? ` (last period ${money(i.prevFull)})` : ''}</div>
+    ${i.fixed ? `<div class="ins-line hint">${money(i.fixed)} of rent, other fixed and one-off payments is counted once, not per day</div>` : ''}
     ${i.biggest ? `<div class="ins-line hint">Biggest: ${money(i.biggest.amount)} · ${esc(i.biggest.cat || 'Other')}${i.biggest.note ? ' · ' + esc(i.biggest.note) : ''}</div>` : ''}
   </div>`;
 }
@@ -62,6 +63,7 @@ function planCard(p) {
     ${row('Everyday spending', '−' + money(pl.everyday), 'neg')}
     ${row('Cushion (5%)', '−' + money(pl.cushion), 'neg')}
     <div class="row"><div class="grow"><b>${pl.safe > 0 ? 'Safe to send home' : 'Nothing spare at your usual pace'}</b></div><span class="amt ${pl.safe > 0 ? 'pos' : 'neg'}"><b>${pl.safe > 0 ? money(pl.safe) : money(Math.abs(pl.left)) + ' short'}</b></span></div>
+    ${pl.oneOff >= 1 ? `<div class="hint">Large one-off costs (car repairs, renewals, payments of AED 1,000 or more) are not included. They came to about ${money(pl.oneOff)} a cycle lately, so keep some back.</div>` : ''}
     ${pl.inr ? `<div class="hint">about ₹${pl.inr.toLocaleString('en-IN')} at your last rate of ${pl.rate}</div>` : ''}
   </div>`;
 }

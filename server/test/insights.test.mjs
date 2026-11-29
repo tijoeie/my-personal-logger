@@ -78,3 +78,17 @@ test('category breakdown: biggest first, top slices plus everything else, no adj
   assert.deepEqual(b.slices.map(s => [s.cat, s.amount]), [['Shopping', 300], ['Fuel', 100], ['Everything else', 75]]);
   assert.equal(Math.round(b.slices[0].pct), 63);
 });
+
+test('insight: rent and one-off costs are counted once in the pace, everyday spending is projected', () => {
+  const p = { start: D('2026-11-25'), end: D('2026-12-24') };
+  const list = [
+    { date: '2026-11-27', cat: 'Rent', amount: 2300, payMethod: 'bank' }, { date: '2026-11-27', cat: 'Salik / Parking', amount: 200, payMethod: 'bank' },
+    { date: '2026-11-26', cat: 'Car', amount: 1880, payMethod: 'bank' }, { date: '2026-11-26', cat: 'Other', amount: 250, payMethod: 'bank', note: 'Renewal: visa' },
+    { date: '2026-11-28', cat: 'Dining out', amount: 100, payMethod: 'bank' },
+  ];
+  const i = periodInsight(list, p, { start: D('2026-10-24'), end: D('2026-11-24') }, D('2026-11-29'));
+  assert.equal(i.spent, 4730);
+  assert.equal(i.fixed, 4630);
+  assert.equal(i.dailyAvg, 100 / 5);
+  assert.equal(i.projected, 4630 + 100 / 5 * 30);
+});

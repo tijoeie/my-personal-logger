@@ -29,6 +29,7 @@ export function computeAlerts(S, now = new Date(), extra = {}) {
     const pl = salaryPlan(S, today);
     if (pl) add(`plan:${pk}`, [`💼 Salary plan for ${dmy(iso(p.start))}`, `Salary ${aed(pl.salary)}`,
       `Usually committed (rent, family, repayments, parking): ${aed(pl.committed)}`, `Everyday spending (3-cycle average): ${aed(pl.everyday)}`, `Cushion kept back: ${aed(pl.cushion)}`,
+      ...(pl.oneOff >= 1 ? [`Not included: large one-off costs, about ${aed(pl.oneOff)} a cycle lately`] : []),
       pl.safe > 0 ? `✅ Safe to send home: about ${aed(pl.safe)}${pl.inr ? ` (~₹${pl.inr.toLocaleString('en-IN')} at ${pl.rate})` : ''}` : `⚠️ Nothing spare this cycle at your usual pace (${aed(Math.abs(Math.round(pl.left)))} short).`].join('\n'));
   }
 
