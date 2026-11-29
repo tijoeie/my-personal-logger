@@ -22,7 +22,8 @@ The ARM server is gone; the stack now runs on `colter-server` (x86_64) in `/srv/
 - Logger: `https://colter-server.tailcadf24.ts.net:9100`
 - n8n: `https://colter-server.tailcadf24.ts.net:9200`
 
-Containers are `armpl-logger`, `armpl-n8n`, `armpl-proxy` (the names kept from the move). The TLS cert comes from
+Compose project `personal-logger` with containers `personal-logger`, `personal-logger-n8n`, `personal-logger-proxy`
+(renamed from `armpl` on 2026-11-29; the volumes keep the names `armpl_n8n_data` and `armpl_caddy-data`). The TLS cert comes from
 `tailscale cert` into `ssl/`, checked weekly by `renew-cert.sh` (crontab, Mondays 04:30).
 
 ```bash

@@ -1,12 +1,13 @@
-# ARM server stack: personal logger + n8n behind one Caddy proxy (tailnet-only HTTPS).
+# colter server stack: personal logger + n8n behind one Caddy proxy (tailnet-only HTTPS).
 #   logger: https://colter-server.tailcadf24.ts.net:9100
 #   n8n:    https://colter-server.tailcadf24.ts.net:9200
 # n8n posts bank transactions to http://personal-logger:3000/api/ingest on the internal network.
+name: personal-logger
 services:
   logger:
     build: .
     image: personal-logger:latest
-    container_name: armpl-logger
+    container_name: personal-logger
     networks:
       default:
         aliases: [personal-logger]
@@ -23,7 +24,7 @@ services:
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.32.7
-    container_name: armpl-n8n
+    container_name: personal-logger-n8n
     restart: unless-stopped
     environment:
       - GENERIC_TIMEZONE=Asia/Dubai
@@ -47,7 +48,7 @@ services:
 
   proxy:
     image: caddy:2
-    container_name: armpl-proxy
+    container_name: personal-logger-proxy
     restart: unless-stopped
     depends_on: [logger, n8n]
     volumes:
@@ -59,5 +60,10 @@ services:
       - "100.117.103.113:9200:9200"
 
 volumes:
+  # the volumes keep their original names so n8n and the proxy keep their data
   n8n_data:
+    name: armpl_n8n_data
+    external: true
   caddy-data:
+    name: armpl_caddy-data
+    external: true

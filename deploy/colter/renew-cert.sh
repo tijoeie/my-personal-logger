@@ -9,7 +9,7 @@ tailscale cert --min-validity=720h --cert-file tls.crt --key-file tls.key colter
 chmod 644 tls.crt; chmod 600 tls.key
 expires=$(openssl x509 -enddate -noout -in tls.crt | cut -d= -f2)
 if [ "$before" != "$(sha256sum tls.crt)" ]; then
-  docker restart armpl-proxy >/dev/null
+  docker restart personal-logger-proxy >/dev/null
   echo "$(date '+%F %T') cert renewed, expires $expires"
 else
   echo "$(date '+%F %T') cert unchanged, expires $expires"
