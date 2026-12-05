@@ -1,10 +1,21 @@
 // Savings goals beyond the vacation fund (emergency fund, new car, laptop...). Pure functions over a goal object.
 //   goal: { id, name, icon?, target, monthly?, targetDate?, contribs: [{ id, date, amount, note? }] }
+// A goal may instead track an Indian account (goal.accountId): what is "saved" is then that account's balance, and
+// its target and monthly amount are in that account's currency (rupees are never converted to AED).
+import { indiaBalance } from './india.js';
+
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+export const goalAccount = (S, goal) => (goal.accountId && (S.indiaAccounts || []).find(a => a.id === goal.accountId)) || null;
+export function goalProgress(S, goal, today) {
+  const acc = goalAccount(S, goal);
+  const balance = acc ? Number(indiaBalance(acc, S.remittances, S.indiaTxns, parse) || 0) : null;
+  return { ...goalStats(goal, today, balance), account: acc, currency: acc ? acc.currency || 'INR' : 'AED' };
+}
 const addMonths = (d, n) => { const r = new Date(d); r.setMonth(r.getMonth() + n); return r; };
 const DAY = 86400000;
 
-export function goalStats(goal, today) {
-  const saved = (goal.contribs || []).reduce((s, c) => s + Number(c.amount || 0), 0);
+export function goalStats(goal, today, current = null) {
+  const saved = current ?? (goal.contribs || []).reduce((s, c) => s + Number(c.amount || 0), 0);
   const target = Number(goal.target || 0);
   const left = Math.max(0, target - saved);
   const monthly = Number(goal.monthly || 0);

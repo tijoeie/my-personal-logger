@@ -1,6 +1,11 @@
 import { S } from '../core/state.js';
 import { esc, uid, money, moneyH, today, iso, fmtDate } from '../core/util.js';
-import { goalStats } from '../domain/goals.js';
+import { goalProgress } from '../domain/goals.js';
+import { indiaLabel } from '../domain/india.js';
+import { fmtCur } from './india.js';
+
+// amounts of a goal are shown in its own currency: AED, or the tracked Indian account's rupees
+export const goalMoney = (n, s) => (s.account ? fmtCur(n, s.currency) : money(n));
 import { openForm, expose, confirmThen } from '../ui/form.js';
 
 const fmtMonth = d => `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;   // MM/YYYY
@@ -10,18 +15,20 @@ export function vGoals() {
   return `
   <div class="toolbar"><button class="btn primary" onclick="addGoal()">+ New goal</button></div>
   ${list().length ? list().map(g => {
-    const s = goalStats(g, today());
+    const s = goalProgress(S, g, today());
+    const fm = n => goalMoney(n, s);
     const verdict = s.done ? '<span class="pos">Goal reached 🎉</span>'
-      : s.onTrack === false ? `<span class="warn">Behind: needs ${money(s.neededMonthly || 0)}/month to hit ${fmtDate(g.targetDate)}</span>`
-      : s.eta ? `at ${money(s.monthly)}/month you finish around <b>${fmtMonth(s.eta)}</b> (${s.monthsToGo} month${s.monthsToGo > 1 ? 's' : ''})`
-      : s.neededMonthly ? `save <b>${money(s.neededMonthly)}/month</b> to hit ${fmtDate(g.targetDate)}` : 'set a monthly amount to see when you finish';
+      : s.onTrack === false ? `<span class="warn">Behind: needs ${fm(s.neededMonthly || 0)}/month to hit ${fmtDate(g.targetDate)}</span>`
+      : s.eta ? `at ${fm(s.monthly)}/month you finish around <b>${fmtMonth(s.eta)}</b> (${s.monthsToGo} month${s.monthsToGo > 1 ? 's' : ''})`
+      : s.neededMonthly ? `save <b>${fm(s.neededMonthly)}/month</b> to hit ${fmtDate(g.targetDate)}` : 'set a monthly amount to see when you finish';
     return `<div class="panel">
-      <h2>${esc(g.icon || '🎯')} ${esc(g.name)} <small>— ${money(s.saved)} of ${money(s.target)}</small></h2>
+      <h2>${esc(g.icon || '🎯')} ${esc(g.name)} <small>— ${fm(s.saved)} of ${fm(s.target)}</small></h2>
       <div class="progress"><div style="width:${s.pct}%;background:${s.done ? 'var(--ok, #2e9e6b)' : ''}"></div></div>
-      <div class="sub">${Math.round(s.pct)}% · ${money(s.left)} to go${g.note ? ' · ' + esc(g.note) : ''}</div>
+      <div class="sub">${Math.round(s.pct)}% · ${fm(s.left)} to go${g.targetDate ? ' · by ' + fmtDate(g.targetDate) : ''}${g.note ? ' · ' + esc(g.note) : ''}</div>
+      ${s.account ? `<div class="sub">Follows the ${esc(indiaLabel(s.account))} balance (statement of ${fmtDate(s.account.balanceDate)} plus later entries)</div>` : ''}
       <div class="sub">${verdict}</div>
       <div class="toolbar" style="margin-top:10px;margin-bottom:0">
-        <button class="btn small primary" onclick="addGoalSaving('${g.id}')">+ Add savings</button>
+        ${s.account ? '' : `<button class="btn small primary" onclick="addGoalSaving('${g.id}')">+ Add savings</button>`}
         <button class="btn small" onclick="editGoal('${g.id}')">Edit</button>
         <button class="btn small danger" onclick="delGoal('${g.id}')">Delete</button>
       </div>
@@ -33,12 +40,13 @@ export function vGoals() {
 const fields = (g = {}) => [
   { name: 'name', label: 'Goal', value: g.name, required: true, placeholder: 'e.g. Emergency fund, New car' },
   { name: 'icon', label: 'Emoji (optional)', value: g.icon || '' },
-  { name: 'target', label: 'Target amount (AED)', type: 'number', step: '1', value: g.target, required: true },
-  { name: 'monthly', label: 'Monthly saving (AED)', type: 'number', step: '1', value: g.monthly || '' },
+  { name: 'accountId', label: 'Track an Indian account (optional)', type: 'select', value: g.accountId || '', options: [{ v: '', t: 'No, I add savings myself (AED)' }, ...(S.indiaAccounts || []).filter(a => !a.hidden).map(a => ({ v: a.id, t: indiaLabel(a) }))] },
+  { name: 'target', label: 'Target amount (AED, or rupees for an Indian account)', type: 'number', step: '1', value: g.target, required: true },
+  { name: 'monthly', label: 'Monthly saving (same currency, optional)', type: 'number', step: '1', value: g.monthly || '' },
   { name: 'targetDate', label: 'Wanted by (optional)', type: 'date', value: g.targetDate || '' },
   { name: 'note', label: 'Note', value: g.note || '' },
 ];
-const fromForm = d => ({ name: d.name, icon: d.icon, target: Number(d.target), monthly: Number(d.monthly) || 0, targetDate: d.targetDate || '', note: d.note || '' });
+const fromForm = d => ({ accountId: d.accountId || '', name: d.name, icon: d.icon, target: Number(d.target), monthly: Number(d.monthly) || 0, targetDate: d.targetDate || '', note: d.note || '' });
 
 expose({
   addGoal() { openForm('New savings goal', fields(), d => { (S.goals = S.goals || []).push({ id: uid(), ...fromForm(d), contribs: [] }); }); },

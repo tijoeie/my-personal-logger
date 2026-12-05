@@ -4,6 +4,7 @@
 import { periodOf, nextSalaryDate } from '../public/js/domain/periods.js';
 import { bankBalance, isCredit } from '../public/js/domain/accounts.js';
 import { buildSummary } from './summary.mjs';
+import { goalProgress } from '../public/js/domain/goals.js';
 import { dmyDate, dmy } from './dates.mjs';
 
 const DAY = 86400000;
@@ -87,7 +88,11 @@ export async function answer(S, text, now = new Date(), getRate = null) {
   }
 
   if (has('goal', 'saving')) {
-    const rows = (S.goals || []).map(g => { const saved = (g.contribs || []).reduce((a, c) => a + Number(c.amount), 0); return `• ${g.icon || '🎯'} ${g.name}: ${aed(saved)} of ${aed(g.target)} (${Math.round(saved / g.target * 100)}%)`; });
+    const rows = (S.goals || []).map(g => {
+      const s = goalProgress(S, g, today);
+      const m = n => (s.account ? '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : aed(n));
+      return `• ${g.icon || '🎯'} ${g.name}: ${m(s.saved)} of ${m(s.target)} (${Math.round(s.pct)}%)${s.neededMonthly ? `, ${m(s.neededMonthly)}/month until ${dmy(g.targetDate)}` : ''}`;
+    });
     const trips = (S.vacations || []).map(v => { const saved = (v.contribs || []).reduce((a, c) => a + Number(c.amount), 0); return `• ✈️ ${v.name}: ${aed(saved)} of ${aed(v.budget)}`; });
     return rows.length || trips.length ? ['🎯 Savings goals', ...rows, ...trips].join('\n') : 'No savings goals yet.';
   }
