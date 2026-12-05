@@ -144,7 +144,7 @@ test('categorize: real shop names from the bank feed', () => {
     'QuickRemit Transaction': 'Family / Remittance',
   };
   for (const [name, cat] of Object.entries(cases)) assert.equal(categorize(name), cat, name);
-  for (const name of ['Aani Instant Payments (Local IPP Transfer)', 'Smiles Abu Dhabi AE', 'Vox Cinemas Dubai AE', '', null]) {
+  for (const name of ['Aani Instant Payments (Local IPP Transfer)', 'Smiles Abu Dhabi AE', '', null]) {
     assert.equal(categorize(name), null, String(name));
   }
 });
@@ -152,7 +152,7 @@ test('categorize: real shop names from the bank feed', () => {
 test('ingest: new debit gets a guessed category, unknown stays Other', () => {
   const S = baseState();
   applyIngest(S, { amount: 100, date: '2026-10-11', description: 'ADNOC AL DANA 966 ABUDHABI AE', type: 'debit' });
-  applyIngest(S, { amount: 2.1, date: '2026-10-11', description: 'Vox Cinemas Dubai AE', type: 'debit' });
+  applyIngest(S, { amount: 2.1, date: '2026-10-11', description: 'Smiles Abu Dhabi AE', type: 'debit' });
   assert.deepEqual(S.expenses.map(e => e.cat), ['Fuel', 'Other']);
 });
 
@@ -273,4 +273,10 @@ test('categorize: Yango and other rides are Taxi; their food and grocery arms ar
   assert.equal(categorize('CAREEM FOOD DUBAI AE'), 'Dining out');
   assert.equal(categorize('CAREEM QUIK DUBAI AE'), 'Shopping');
   assert.notEqual(categorize('UBER EATS DUBAI AE'), 'Taxi');
+});
+
+test('categorize: cinemas are Movies', () => {
+  const { categorize } = require('../categorize');
+  for (const n of ['STAR CINEMAS ABU DHABI AE', 'VOX CINEMAS DUBAI AE', 'VOX 123 YAS MALL AE', 'ROYAL CINEMAS ABU DHABI AE', 'CINE ROYAL KHALIDIYAH AE', 'Novo Cinemas']) assert.equal(categorize(n), 'Movies', n);
+  assert.notEqual(categorize('VOXPOPULI PRINTING'), 'Movies');
 });

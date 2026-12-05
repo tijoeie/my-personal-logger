@@ -14,6 +14,7 @@ const RULES = [
   ['Dining out', /restaurant|restau|\brest\b|cafe|cafeteria|kfc|burger|chicken|\btea\b|samawar|chat res|noon food|careem food|talabat|keeta|smiles food|eat and go|prominent foods|mcdonald|starbucks|pizza|shawarma|bakery|refre|shay|duniyav|two state/i],
   // rides (food and grocery arms of the same brands are matched by the rules above)
   ['Taxi', /yango(?!\s*(food|deli))|taxi|\buber\b(?!\s*\*?\s*eats)|careem(?!\s*(food|quik))|al ghazal transport/i],
+  ['Movies', /cinema|\bvox\b|\bcine\s?royal\b/i],
   ['Travel', /air arabia|airline|etihad|flydubai|booking\.com|hotel/i],
   ['Car', /dubai insurance|car wash|garage|tyre|service station/i],
   ['Health', /pharm|clinic|hospital|medical|family med|dental/i],
