@@ -1,4 +1,5 @@
 // Renewals tab: subscriptions on top, document renewals below.
+import { safeLink } from '../domain/costs.js';
 import { UAE_QUICKADD, SUB_QUICKADD, SUB_CURRENCIES, PERSON_OPTIONS, CYCLE_OPTIONS } from '../core/constants.js';
 import { S, save } from '../core/state.js';
 import { esc, uid, money, today, iso, daysUntil, fmtDate } from '../core/util.js';
@@ -125,7 +126,7 @@ export function vRenewals() {
       return `<div class="row">
         <div class="grow">
           <div class="title">${esc(r.title)} <span class="chip">${esc(r.person)}</span> <span class="chip">${esc(r.cat)}</span></div>
-          <div class="sub">expires ${fmtDate(r.expiry)} · remind ${r.remindDays}d before${Number(r.estCost) > 0 ? ` · about ${money(r.estCost)}` : ''}</div>${r.note ? `<div class="sub">📝 ${esc(r.note)}</div>` : ''}${hist}
+          <div class="sub">expires ${fmtDate(r.expiry)} · remind ${r.remindDays}d before${Number(r.estCost) > 0 ? ` · about ${money(r.estCost)}` : ''}${safeLink(r.link) ? ` · <a class="renew-link" href="${esc(safeLink(r.link))}" target="_blank" rel="noopener noreferrer">Renew online ↗</a>` : ''}</div>${r.note ? `<div class="sub">📝 ${esc(r.note)}</div>` : ''}${hist}
         </div>
         <span class="badge ${st.cls}">${st.label}</span>
         <button class="btn small ${notifyOn ? 'notify-on' : 'notify-off'}" title="${notifyOn ? 'Reminders ON — click to turn off' : 'Reminders OFF — click to turn on'}" onclick="toggleRenewalNotify('${r.id}')"><i class="ti ti-bell${notifyOn ? '' : '-off'}" aria-hidden="true"></i></button>
@@ -144,6 +145,7 @@ const renewalFields = (r = {}) => [
   { name: 'expiry', label: 'Expiry date', type: 'date', value: r.expiry, required: true },
   { name: 'remindDays', label: 'Remind me (days before)', type: 'number', value: r.remindDays ?? 60 },
   { name: 'estCost', label: 'Expected cost (AED, optional)', type: 'number', step: '0.01', value: r.estCost || '' },
+  { name: 'link', label: 'Renewal website (optional)', value: r.link || '', placeholder: 'e.g. https://iloe.ae' },
   { name: 'note', label: 'Note (optional)', value: r.note || '', placeholder: 'e.g. insurance quote, documents needed' },
 ];
 const subFields = (s = {}) => [

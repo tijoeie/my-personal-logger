@@ -75,7 +75,7 @@ function costsCard() {
   if (!items.length) return '';
   return `<div class="panel" onclick="switchTab('renewals')" style="cursor:pointer">
     <h2>Renewal costs ahead <small>— approximate</small></h2>
-    ${items.map(r => `<div class="row"><div class="grow"><div class="title">${esc(r.title)}</div><div class="sub">${fmtDate(r.expiry)} · ${r.days < 0 ? `<span class="neg">${-r.days} days overdue</span>` : `in ${r.days} days`}</div></div><span class="amt">≈ ${money(r.cost)}</span></div>`).join('')}
+    ${items.map(r => `<div class="row"><div class="grow"><div class="title">${esc(r.title)}</div><div class="sub">${fmtDate(r.expiry)} · ${r.days < 0 ? `<span class="neg">${-r.days} days overdue</span>` : `in ${r.days} days`}${r.link ? ` · <a class="renew-link" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Renew online ↗</a>` : ''}</div></div><span class="amt">≈ ${money(r.cost)}</span></div>`).join('')}
     <div class="row"><div class="grow"><b>Total to keep aside</b></div><span class="amt"><b>≈ ${money(total)}</b></span></div>
   </div>`;
 }

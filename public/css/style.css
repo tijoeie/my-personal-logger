@@ -789,3 +789,5 @@ dialog h3 { margin: 0 0 16px; font-size: 16px; font-weight: 700; }
 .row-done .title { text-decoration: none; }
 .badge.leave-soon { background: var(--accent, #2563eb); color: #fff; }
 .badge.leave-now { background: var(--ok, #2e9e6b); color: #fff; }
+
+.renew-link { color: var(--accent, #3b82f6); font-weight: 600; text-decoration: none; white-space: nowrap; }

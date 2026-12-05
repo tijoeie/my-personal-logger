@@ -12,3 +12,14 @@ test('upcoming renewal costs: only estimated ones within a year, soonest first, 
   assert.deepEqual(r.items.map(x => [x.title, x.days, x.cost]), [['Mulkiya', 43, 500], ['Car insurance', 74, 650]]);
   assert.equal(r.total, 1150);
 });
+
+import { safeLink } from '../../public/js/domain/costs.js';
+test('renewal links: only web addresses are used', () => {
+  assert.equal(safeLink('iloe.ae'), 'https://iloe.ae');
+  assert.equal(safeLink('https://iloe.ae/'), 'https://iloe.ae/');
+  assert.equal(safeLink('javascript:alert(1)'), '');
+  assert.equal(safeLink('data:text/html,x'), '');
+  assert.equal(safeLink('https://a.com/"><b>'), '');
+  assert.equal(safeLink(''), '');
+  assert.equal(upcomingCosts([{ title: 'x', expiry: '2026-12-01', estCost: 1, link: 'iloe.ae' }], new Date(2026, 10, 29)).items[0].link, 'https://iloe.ae');
+});

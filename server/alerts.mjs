@@ -3,6 +3,7 @@
 import { periodOf } from '../public/js/domain/periods.js';
 import { salaryPlan } from '../public/js/domain/plan.js';
 import { dmy } from './dates.mjs';
+import { safeLink } from '../public/js/domain/costs.js';
 
 const DAY = 86400000;
 const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -99,7 +100,8 @@ export function computeAlerts(S, now = new Date(), extra = {}) {
       : `${step === 7 ? '🟠' : '🟡'} ${label} expires in ${days} days (${dmy(r.expiry)}).`;
     // reaching a closer step makes the farther ones moot
     for (const s of [30, 7, 1, 0]) if (s > step && !sent[`renew:${r.id || r.title}:${r.expiry}:${s}`]) sent[`renew:${r.id || r.title}:${r.expiry}:${s}`] = 'skipped';
-    add(key, r.note ? `${text}\n📝 ${r.note}` : text);
+    const link = safeLink(r.link);
+    add(key, [text, r.note ? `📝 ${r.note}` : '', link ? `🔗 ${link}` : ''].filter(Boolean).join('\n'));
   }
   return out;
 }
