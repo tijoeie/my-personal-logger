@@ -20,7 +20,7 @@ import { upcomingCosts } from '../domain/costs.js';
 import { save } from '../core/state.js';
 import { fmtTime, fmtDateObj, fmtDate } from '../core/util.js';
 
-const CAT_ICON = { 'Fuel': '⛽', 'Dining out': '🍽️', 'Shopping': '🛒', 'Health': '💊', 'Car': '🚗',
+const CAT_ICON = { 'Fuel': '⛽', 'Dining out': '🍽️', 'Shopping': '🛒', 'Health': '💊', 'Car': '🚗', 'Taxi': '🚕',
   'Subscriptions': '📺', 'Salik / Parking': '🅿️', 'Telecom / Internet': '📱', 'Travel': '✈️', 'DEWA / Utilities': '💡' };
 let quickItems = [];
 

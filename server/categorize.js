@@ -12,8 +12,10 @@ const RULES = [
   ['Telecom / Internet', /etisalat|\be&|\bdu\b|virgin mobile/i],
   ['Shopping', /lulu|spinneys|carrefour|fresh mart|big mart|supermar|baqala|noon minutes|careem quik|fresh mkt|union coop|choithrams|waitrose|grocer/i],
   ['Dining out', /restaurant|restau|\brest\b|cafe|cafeteria|kfc|burger|chicken|\btea\b|samawar|chat res|noon food|careem food|talabat|keeta|smiles food|eat and go|prominent foods|mcdonald|starbucks|pizza|shawarma|bakery|refre|shay|duniyav|two state/i],
+  // rides (food and grocery arms of the same brands are matched by the rules above)
+  ['Taxi', /yango(?!\s*(food|deli))|taxi|\buber\b(?!\s*\*?\s*eats)|careem(?!\s*(food|quik))|al ghazal transport/i],
   ['Travel', /air arabia|airline|etihad|flydubai|booking\.com|hotel/i],
-  ['Car', /taxi|al ghazal transport|dubai insurance|car wash|garage|tyre|service station/i],
+  ['Car', /dubai insurance|car wash|garage|tyre|service station/i],
   ['Health', /pharm|clinic|hospital|medical|family med|dental/i],
   ['Family / Remittance', /quickremit|al ansari|western union|\bwise\b|remit/i],
   ['Shopping', /noon|amazon|temu|shein|namshi|ikea|printing|gr[ae]y mack?[ae]nz/i],

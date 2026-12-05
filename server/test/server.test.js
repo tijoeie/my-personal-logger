@@ -139,7 +139,7 @@ test('categorize: real shop names from the bank feed', () => {
     'e& Digital App Abu Dhabi AE': 'Telecom / Internet',
     'DU Apple Pay 800188 AE': 'Telecom / Internet',
     'AIR ARABIA AUH 3D ABU DHABI AE': 'Travel',
-    'CARS TAXI ABU DHABI AE': 'Car',
+    'CARS TAXI ABU DHABI AE': 'Taxi',
     'FAMILY MED CENT PHARM ABU DHABI AE': 'Health',
     'QuickRemit Transaction': 'Family / Remittance',
   };
@@ -265,4 +265,12 @@ test('old Groceries data and rules are folded into Shopping on load', async () =
   assert.deepEqual(S.budgets, { Shopping: 1200, Fuel: 300 });
   assert.equal(S.expenses[1].cat, 'Fuel');
   assert.deepEqual(migrateCategories(S).budgets, { Shopping: 1200, Fuel: 300 });   // running it again changes nothing
+});
+
+test('categorize: Yango and other rides are Taxi; their food and grocery arms are not', () => {
+  const { categorize } = require('../categorize');
+  for (const n of ['YANGO DUBAI AE', 'Yango Ride Abu Dhabi', 'CAREEM RIDE DUBAI AE', 'UBER TRIP DUBAI AE', 'AL GHAZAL TRANSPORT AE']) assert.equal(categorize(n), 'Taxi', n);
+  assert.equal(categorize('CAREEM FOOD DUBAI AE'), 'Dining out');
+  assert.equal(categorize('CAREEM QUIK DUBAI AE'), 'Shopping');
+  assert.notEqual(categorize('UBER EATS DUBAI AE'), 'Taxi');
 });
