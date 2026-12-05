@@ -280,3 +280,8 @@ test('categorize: cinemas are Movies', () => {
   for (const n of ['STAR CINEMAS ABU DHABI AE', 'VOX CINEMAS DUBAI AE', 'VOX 123 YAS MALL AE', 'ROYAL CINEMAS ABU DHABI AE', 'CINE ROYAL KHALIDIYAH AE', 'Novo Cinemas']) assert.equal(categorize(n), 'Movies', n);
   assert.notEqual(categorize('VOXPOPULI PRINTING'), 'Movies');
 });
+
+test('categorize: police payments are Traffic fines', () => {
+  const { categorize } = require('../categorize');
+  for (const n of ['Abu Dhabi Police AUH AE', 'ABUDHABI POLICE ABU DHABI AE', 'DUBAI POLICE DXB AE', 'AD Police', 'Traffic fine payment']) assert.equal(categorize(n), 'Traffic fines', n);
+});
