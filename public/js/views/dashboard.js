@@ -80,6 +80,20 @@ function costsCard() {
   </div>`;
 }
 
+// Movies and taxi rides are small slices that vanish into "Everything else" on the donut, so they get their own card
+function ridesCard(p) {
+  const cols = ['Movies', 'Taxi'].map(cat => {
+    const list = S.expenses.filter(e => e.cat === cat && e.payMethod !== 'cc_payment' && inPeriod(e.date, p)).sort((a, b) => b.date.localeCompare(a.date));
+    return { cat, list, total: sum(list) };
+  });
+  return `<div class="panel" onclick="switchTab('expenses')" style="cursor:pointer"><h2>Movies and taxi <small>— this cycle</small></h2>
+    <div class="duo">${cols.map(c => `<div class="duo-col">
+      <div class="duo-head"><span>${CAT_ICON[c.cat]} ${c.cat}</span><b>${money(c.total)}</b></div>
+      <div class="sub">${c.list.length ? `${c.list.length} payment${c.list.length > 1 ? 's' : ''}` : 'nothing yet'}</div>
+      ${c.list.slice(0, 3).map(e => `<div class="duo-row"><span>${fmtDate(e.date)}</span><span class="duo-name">${esc(e.note || c.cat)}</span><span>${money(e.amount)}</span></div>`).join('')}
+    </div>`).join('')}</div></div>`;
+}
+
 function goalsCard() {
   const gs = (S.goals || []).map(g => ({ g, s: goalStats(g, today()) })).filter(x => !x.s.done);
   if (!gs.length) return '';
@@ -255,6 +269,7 @@ export function vDashboard() {
     ${planCard(p)}
     ${insightCard(p)}
     ${donutCard(p)}
+    ${ridesCard(p)}
     ${goalsCard()}
 
     ${salikLow || attention.length ? `

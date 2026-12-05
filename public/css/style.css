@@ -791,3 +791,9 @@ dialog h3 { margin: 0 0 16px; font-size: 16px; font-weight: 700; }
 .badge.leave-now { background: var(--ok, #2e9e6b); color: #fff; }
 
 .renew-link { color: var(--accent, #3b82f6); font-weight: 600; text-decoration: none; white-space: nowrap; }
+
+/* two categories side by side (stacked on a phone) */
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.duo-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.duo-row { display: flex; gap: 8px; font-size: 12px; padding: 3px 0; color: var(--muted); }
+.duo-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
