@@ -102,6 +102,8 @@ function goalsCard() {
     ${gs.slice(0, 3).map(({ g, s }) => `<div class="goal-block"><h2>${esc(g.icon || '🎯')} ${esc(g.name)}${g.targetDate ? ` <small>— by ${fmtDate(g.targetDate)}</small>` : ''}</h2>${goalSummary(g, s)}</div>`).join('')}</div>`;
 }
 
+// Donut of where this cycle's money went (SVG ring segments; the ring's circumference is 100 so a slice's length is its percentage)
+const DONUT_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#94A3B8'];
 function donutCard(p) {
   const { total, slices } = categoryBreakdown(S.expenses, p);
   if (!slices.length) return '';
