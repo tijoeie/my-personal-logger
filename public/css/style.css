@@ -797,3 +797,24 @@ dialog h3 { margin: 0 0 16px; font-size: 16px; font-weight: 700; }
 .duo-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .duo-row { display: flex; gap: 8px; font-size: 12px; padding: 3px 0; color: var(--muted); }
 .duo-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* savings goal: one big number, one bar, three plain figures */
+.goal-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.goal-saved { font-size: 30px; font-weight: 750; letter-spacing: -.01em; }
+.goal-of { color: var(--muted); font-size: 14px; }
+.goal-pct { margin-left: auto; font-weight: 700; font-size: 15px; }
+.goal-bar { height: 14px; border-radius: 7px; background: var(--border); overflow: hidden; margin: 8px 0 14px; }
+.goal-bar div { height: 100%; border-radius: 7px; background: #10b981; }
+.goal-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.goal-stats > div { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.goal-stats span { display: block; font-size: 11.5px; color: var(--muted); }
+.goal-stats b { display: block; font-size: 18px; margin-top: 2px; white-space: nowrap; }
+.goal-done { font-weight: 700; }
+.goal-block + .goal-block { margin-top: 18px; }
+@media (max-width: 520px) {
+  /* phones: one figure per line, name on the left and amount on the right */
+  .goal-stats { grid-template-columns: 1fr; }
+  .goal-stats > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .goal-stats span { font-size: 14px; }
+  .goal-stats b { margin-top: 0; }
+}

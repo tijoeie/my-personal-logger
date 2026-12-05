@@ -16,7 +16,7 @@ import { render } from '../ui/shell.js';
 import { newActivity } from '../domain/activity.js';
 import { salaryPlan } from '../domain/plan.js';
 import { goalProgress } from '../domain/goals.js';
-import { goalMoney } from './goals.js';
+import { goalSummary } from './goals.js';
 import { upcomingCosts } from '../domain/costs.js';
 import { save } from '../core/state.js';
 import { fmtTime, fmtDateObj, fmtDate } from '../core/util.js';
@@ -98,13 +98,10 @@ function ridesCard(p) {
 function goalsCard() {
   const gs = (S.goals || []).map(g => ({ g, s: goalProgress(S, g, today()) })).filter(x => !x.s.done);
   if (!gs.length) return '';
-  return `<div class="panel" onclick="switchTab('goals')" style="cursor:pointer"><h2>Savings goals <small>— ${gs.length} active</small></h2>
-    ${gs.slice(0, 3).map(({ g, s }) => `<div class="hbar-row"><div class="lbl">${esc(g.icon || '🎯')} ${esc(g.name)}</div><div class="track"><div class="bar" style="width:${Math.max(2, s.pct)}%"></div><span class="val">${goalMoney(s.saved, s)} / ${goalMoney(s.target, s)}</span></div></div>
-      ${s.neededMonthly ? `<div class="sub" style="margin:-2px 0 6px">${goalMoney(s.left, s)} to go · ${goalMoney(s.neededMonthly, s)}/month until ${fmtDate(g.targetDate)}</div>` : ''}`).join('')}</div>`;
+  return `<div class="panel" onclick="switchTab('goals')" style="cursor:pointer">
+    ${gs.slice(0, 3).map(({ g, s }) => `<div class="goal-block"><h2>${esc(g.icon || '🎯')} ${esc(g.name)}${g.targetDate ? ` <small>— by ${fmtDate(g.targetDate)}</small>` : ''}</h2>${goalSummary(g, s)}</div>`).join('')}</div>`;
 }
 
-// Donut of where this cycle's money went (SVG ring segments; the ring's circumference is 100 so a slice's length is its percentage)
-const DONUT_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#0EA5E9', '#94A3B8'];
 function donutCard(p) {
   const { total, slices } = categoryBreakdown(S.expenses, p);
   if (!slices.length) return '';

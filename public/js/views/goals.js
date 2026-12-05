@@ -1,15 +1,28 @@
 import { S } from '../core/state.js';
-import { esc, uid, money, moneyH, today, iso, fmtDate } from '../core/util.js';
+import { esc, uid, moneyH, today, iso, fmtDate } from '../core/util.js';
 import { goalProgress } from '../domain/goals.js';
 import { indiaLabel } from '../domain/india.js';
-import { fmtCur } from './india.js';
-
-// amounts of a goal are shown in its own currency: AED, or the tracked Indian account's rupees
-export const goalMoney = (n, s) => (s.account ? fmtCur(n, s.currency) : money(n));
 import { openForm, expose, confirmThen } from '../ui/form.js';
 
 const fmtMonth = d => `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;   // MM/YYYY
 const list = () => S.goals || [];
+
+// amounts of a goal are whole numbers in its own currency: AED, or the tracked Indian account's rupees
+export const goalMoney = (n, s) => (s.account ? `₹${Math.round(n).toLocaleString('en-IN')}` : `AED ${Math.round(n).toLocaleString('en')}`);
+
+// The heart of a goal card, the same on the Goals tab and the dashboard: how much, how far, what to do each month
+export function goalSummary(g, s) {
+  const fm = n => goalMoney(n, s);
+  const pct = s.pct > 0 && s.pct < 10 ? s.pct.toFixed(1) : Math.round(s.pct);
+  const stats = s.done ? [] : [
+    ['Still to save', fm(s.left)],
+    s.neededMonthly ? ['Save each month', fm(s.neededMonthly)] : s.monthly ? ['Saving each month', fm(s.monthly)] : null,
+    s.monthsLeft ? ['Months left', s.monthsLeft] : s.eta ? ['Finishes', fmtMonth(s.eta)] : null,
+  ].filter(Boolean);
+  return `<div class="goal-top"><span class="goal-saved">${fm(s.saved)}</span><span class="goal-of">saved of ${fm(s.target)}</span><span class="goal-pct">${pct}%</span></div>
+    <div class="goal-bar"><div style="width:${Math.max(1.5, s.pct)}%"></div></div>
+    ${s.done ? '<div class="goal-done">Goal reached 🎉</div>' : `<div class="goal-stats">${stats.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`}`;
+}
 
 export function vGoals() {
   return `
@@ -17,22 +30,19 @@ export function vGoals() {
   ${list().length ? list().map(g => {
     const s = goalProgress(S, g, today());
     const fm = n => goalMoney(n, s);
-    const verdict = s.done ? '<span class="pos">Goal reached 🎉</span>'
-      : s.onTrack === false ? `<span class="warn">Behind: needs ${fm(s.neededMonthly || 0)}/month to hit ${fmtDate(g.targetDate)}</span>`
-      : s.eta ? `at ${fm(s.monthly)}/month you finish around <b>${fmtMonth(s.eta)}</b> (${s.monthsToGo} month${s.monthsToGo > 1 ? 's' : ''})`
-      : s.neededMonthly ? `save <b>${fm(s.neededMonthly)}/month</b> to hit ${fmtDate(g.targetDate)}` : 'set a monthly amount to see when you finish';
+    const foot = [g.targetDate ? `Target date ${fmtDate(g.targetDate)}` : '',
+      s.account ? `updates by itself from your ${esc(s.account.type)} balance (last statement ${fmtDate(s.account.balanceDate)})` : esc(g.note || '')].filter(Boolean).join(' · ');
     return `<div class="panel">
-      <h2>${esc(g.icon || '🎯')} ${esc(g.name)} <small>— ${fm(s.saved)} of ${fm(s.target)}</small></h2>
-      <div class="progress"><div style="width:${s.pct}%;background:${s.done ? 'var(--ok, #2e9e6b)' : ''}"></div></div>
-      <div class="sub">${Math.round(s.pct)}% · ${fm(s.left)} to go${g.targetDate ? ' · by ' + fmtDate(g.targetDate) : ''}${g.note ? ' · ' + esc(g.note) : ''}</div>
-      ${s.account ? `<div class="sub">Follows the ${esc(indiaLabel(s.account))} balance (statement of ${fmtDate(s.account.balanceDate)} plus later entries)</div>` : ''}
-      <div class="sub">${verdict}</div>
+      <h2>${esc(g.icon || '🎯')} ${esc(g.name)}</h2>
+      ${goalSummary(g, s)}
+      ${s.onTrack === false && !s.done && g.monthly ? `<div class="sub warn">At ${fm(g.monthly)} a month you will miss the date.</div>` : ''}
+      ${foot ? `<div class="hint" style="margin-top:10px">${foot}</div>` : ''}
       <div class="toolbar" style="margin-top:10px;margin-bottom:0">
         ${s.account ? '' : `<button class="btn small primary" onclick="addGoalSaving('${g.id}')">+ Add savings</button>`}
         <button class="btn small" onclick="editGoal('${g.id}')">Edit</button>
         <button class="btn small danger" onclick="delGoal('${g.id}')">Delete</button>
       </div>
-      ${(g.contribs || []).length ? `<div style="margin-top:8px">${g.contribs.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6).map(c => `<div class="row"><div class="grow sub">${fmtDate(c.date)}${c.note ? ' · ' + esc(c.note) : ''}</div><span class="amt pos">+${moneyH(c.amount)}</span><button class="btn small danger" onclick="delGoalSaving('${g.id}','${c.id}')">✕</button></div>`).join('')}</div>` : ''}
+      ${!s.account && (g.contribs || []).length ? `<div style="margin-top:8px">${g.contribs.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6).map(c => `<div class="row"><div class="grow sub">${fmtDate(c.date)}${c.note ? ' · ' + esc(c.note) : ''}</div><span class="amt pos">+${moneyH(c.amount)}</span><button class="btn small danger" onclick="delGoalSaving('${g.id}','${c.id}')">✕</button></div>`).join('')}</div>` : ''}
     </div>`;
   }).join('') : '<div class="panel"><div class="empty">No savings goals yet.<br>Try an emergency fund, a new car or a laptop. 🎯</div></div>'}`;
 }
